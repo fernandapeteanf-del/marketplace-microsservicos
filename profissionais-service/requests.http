@@ -1,0 +1,58 @@
+### Cadastrar (201)
+POST http://localhost:8081/profissionais
+Content-Type: application/json
+
+{"usuarioId": 10, "nome": "Carlos Silva", "especialidades": ["Eletricista", "Instalações"],
+ "precoMedio": 120.00, "cidade": "São Paulo", "latitude": -23.5505, "longitude": -46.6333}
+
+### Cadastrar segundo profissional
+POST http://localhost:8081/profissionais
+Content-Type: application/json
+
+{"usuarioId": 11, "nome": "Ana Souza", "especialidades": ["Encanadora"],
+ "precoMedio": 90.00, "cidade": "São Paulo", "latitude": -23.5600, "longitude": -46.6500}
+
+### Duplicado (409)
+POST http://localhost:8081/profissionais
+Content-Type: application/json
+
+{"usuarioId": 10, "nome": "Carlos Silva", "especialidades": ["Eletricista"],
+ "precoMedio": 120.00, "cidade": "São Paulo"}
+
+### Dados inválidos (400)
+POST http://localhost:8081/profissionais
+Content-Type: application/json
+
+{"usuarioId": 12, "nome": "", "especialidades": [], "precoMedio": 0, "cidade": "São Paulo"}
+
+### Busca com filtros
+GET http://localhost:8081/profissionais?cidade=São Paulo&precoMax=150&notaMin=0
+
+### Busca por distância
+GET http://localhost:8081/profissionais?lat=-23.56&lng=-46.65&raioKm=10
+
+### Consultar por id (200) e inexistente (404)
+GET http://localhost:8081/profissionais/1
+
+###
+GET http://localhost:8081/profissionais/999
+
+### Atualizar
+PUT http://localhost:8081/profissionais/1
+Content-Type: application/json
+
+{"usuarioId": 10, "nome": "Carlos Silva", "especialidades": ["Eletricista"],
+ "precoMedio": 130.00, "cidade": "São Paulo", "latitude": -23.5505, "longitude": -46.6333, "ativo": true}
+
+### Trocar usuário dono (422)
+PUT http://localhost:8081/profissionais/1
+Content-Type: application/json
+
+{"usuarioId": 99, "nome": "Carlos Silva", "especialidades": ["Eletricista"],
+ "precoMedio": 130.00, "cidade": "São Paulo"}
+
+### Sincronizar nota média (uso interno de Avaliações)
+PATCH http://localhost:8081/profissionais/1/nota-media
+Content-Type: application/json
+
+{"notaMedia": 4.6, "totalAvaliacoes": 12}

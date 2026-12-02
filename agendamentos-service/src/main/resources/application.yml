@@ -1,0 +1,32 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: agendamentos-service
+  # Banco ISOLADO deste serviço (database-per-service)
+  datasource:
+    url: jdbc:h2:file:./data/agendamentos_db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Dependência REST: Agendamentos -> Profissionais (GET /profissionais/{id})
+profissionais:
+  base-url: http://localhost:8081
+  timeout-ms: 2000
+
+logging:
+  level:
+    com.marketplace.agendamentos: INFO

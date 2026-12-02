@@ -1,0 +1,37 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: avaliacoes-service
+  # Banco ISOLADO deste serviço (database-per-service)
+  datasource:
+    url: jdbc:h2:file:./data/avaliacoes_db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Dependência REST: Avaliações -> Agendamentos (GET /agendamentos/{id})
+agendamentos:
+  base-url: http://localhost:8082
+  timeout-ms: 2000
+
+# Opcional: sincronizar a cópia da nota média em Profissionais (PATCH /profissionais/{id}/nota-media)
+profissionais:
+  base-url: http://localhost:8081
+  timeout-ms: 2000
+
+logging:
+  level:
+    com.marketplace.avaliacoes: INFO

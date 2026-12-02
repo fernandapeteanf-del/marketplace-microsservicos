@@ -1,0 +1,27 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: profissionais-service
+  # Banco ISOLADO deste serviço (database-per-service): arquivo H2 local, só este serviço acessa.
+  datasource:
+    url: jdbc:h2:file:./data/profissionais_db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+logging:
+  level:
+    com.marketplace.profissionais: INFO

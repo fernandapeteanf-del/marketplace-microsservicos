@@ -1,0 +1,13 @@
+# Uso: java -jar app.jar --spring.profiles.active=postgres
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/profissionais_db}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:profissionais}
+    password: ${DB_PASSWORD:profissionais}
+  jpa:
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: false

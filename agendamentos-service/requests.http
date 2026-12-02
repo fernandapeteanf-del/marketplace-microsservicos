@@ -1,0 +1,44 @@
+### Criar (201) - exige profissional 1 ativo no serviço de Profissionais
+POST http://localhost:8082/agendamentos
+Content-Type: application/json
+
+{"clienteId": 5, "profissionalId": 1, "dataHora": "2030-01-15T14:00:00", "descricao": "Trocar tomadas"}
+
+### Horário ocupado (409)
+POST http://localhost:8082/agendamentos
+Content-Type: application/json
+
+{"clienteId": 6, "profissionalId": 1, "dataHora": "2030-01-15T14:00:00"}
+
+### Profissional inexistente (422)
+POST http://localhost:8082/agendamentos
+Content-Type: application/json
+
+{"clienteId": 5, "profissionalId": 999, "dataHora": "2030-01-16T10:00:00"}
+
+### Dados inválidos (400)
+POST http://localhost:8082/agendamentos
+Content-Type: application/json
+
+{"profissionalId": 1}
+
+### Consultar
+GET http://localhost:8082/agendamentos/1
+
+### Confirmar, concluir
+PUT http://localhost:8082/agendamentos/1/status
+Content-Type: application/json
+
+{"status": "CONFIRMADO"}
+
+###
+PUT http://localhost:8082/agendamentos/1/status
+Content-Type: application/json
+
+{"status": "CONCLUIDO"}
+
+### Cancelar concluído (422)
+DELETE http://localhost:8082/agendamentos/1
+
+### Histórico
+GET http://localhost:8082/profissionais/1/historico

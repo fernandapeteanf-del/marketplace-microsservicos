@@ -1,0 +1,29 @@
+### Avaliar atendimento concluído (201)
+POST http://localhost:8083/avaliacoes
+Content-Type: application/json
+
+{"agendamentoId": 1, "clienteId": 5, "nota": 5, "comentario": "Ótimo atendimento"}
+
+### Avaliar de novo (409)
+POST http://localhost:8083/avaliacoes
+Content-Type: application/json
+
+{"agendamentoId": 1, "clienteId": 5, "nota": 4}
+
+### Nota inválida (400)
+POST http://localhost:8083/avaliacoes
+Content-Type: application/json
+
+{"agendamentoId": 1, "clienteId": 5, "nota": 9}
+
+### Agendamento não concluído ou inexistente (422)
+POST http://localhost:8083/avaliacoes
+Content-Type: application/json
+
+{"agendamentoId": 999, "clienteId": 5, "nota": 5}
+
+### Média
+GET http://localhost:8083/avaliacoes/media?profissionalId=1
+
+###
+GET http://localhost:8083/profissionais/1/media
