@@ -1,0 +1,76 @@
+name: CI e CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verificar ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [profissionais-service, agendamentos-service, avaliacoes-service]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: ${{ matrix.service }}/pom.xml
+      - name: Executar testes e empacotar
+        run: mvn --batch-mode --no-transfer-progress -f "${{ matrix.service }}/pom.xml" verify
+      - name: Verificar a construção da imagem
+        run: docker build --file "${{ matrix.service }}/Dockerfile" .
+
+  deploy:
+    name: Solicitar deploy no Render
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.RENDER_CD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: render-production
+      cancel-in-progress: false
+    steps:
+      - name: Solicitar deploy dos três serviços para o commit testado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFISSIONAIS_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_PROFISSIONAIS }}
+          AGENDAMENTOS_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_AGENDAMENTOS }}
+          AVALIACOES_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_AVALIACOES }}
+        run: |
+          set -euo pipefail
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo 'A main avançou. O deploy deste commit foi ignorado.'
+            exit 0
+          fi
+
+          hook_names=(PROFISSIONAIS_HOOK AGENDAMENTOS_HOOK AVALIACOES_HOOK)
+          for name in "${hook_names[@]}"; do
+            if [[ "${!name}" != https://api.render.com/deploy/*\?* ]]; then
+              echo "::error::Deploy Hook ausente ou inválido para $name."
+              exit 1
+            fi
+          done
+
+          failed=0
+          for name in "${hook_names[@]}"; do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+              --request POST "${!name}&ref=$GITHUB_SHA")" || status=000
+            case "$status" in
+              200|202) echo "Render aceitou a solicitação para $name (HTTP $status)." ;;
+              *) echo "::error::Render não confirmou a solicitação para $name (HTTP $status)."; failed=1 ;;
+            esac
+          done
+          exit "$failed"

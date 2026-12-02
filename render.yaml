@@ -1,0 +1,117 @@
+services:
+  - type: web
+    name: marketplace-profissionais
+    runtime: docker
+    region: oregon
+    plan: "0.5c-512mb"
+    branch: main
+    autoDeployTrigger: "off"
+    dockerContext: .
+    dockerfilePath: ./profissionais-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "10000"
+      - key: RENDER_POSTGRES_URI
+        fromDatabase:
+          name: marketplace-profissionais-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: marketplace-profissionais-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: marketplace-profissionais-db
+          property: password
+  - type: web
+    name: marketplace-agendamentos
+    runtime: docker
+    region: oregon
+    plan: "0.5c-512mb"
+    branch: main
+    autoDeployTrigger: "off"
+    dockerContext: .
+    dockerfilePath: ./agendamentos-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "10000"
+      - key: RENDER_POSTGRES_URI
+        fromDatabase:
+          name: marketplace-agendamentos-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: marketplace-agendamentos-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: marketplace-agendamentos-db
+          property: password
+      - key: PROFISSIONAIS_HOSTPORT
+        fromService:
+          type: web
+          name: marketplace-profissionais
+          property: hostport
+  - type: web
+    name: marketplace-avaliacoes
+    runtime: docker
+    region: oregon
+    plan: "0.5c-512mb"
+    branch: main
+    autoDeployTrigger: "off"
+    dockerContext: .
+    dockerfilePath: ./avaliacoes-service/Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "10000"
+      - key: RENDER_POSTGRES_URI
+        fromDatabase:
+          name: marketplace-avaliacoes-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: marketplace-avaliacoes-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: marketplace-avaliacoes-db
+          property: password
+      - key: PROFISSIONAIS_HOSTPORT
+        fromService:
+          type: web
+          name: marketplace-profissionais
+          property: hostport
+      - key: AGENDAMENTOS_HOSTPORT
+        fromService:
+          type: web
+          name: marketplace-agendamentos
+          property: hostport
+
+databases:
+  - name: marketplace-profissionais-db
+    region: oregon
+    plan: "0.1c-256mb"
+    diskSizeGB: 1
+    databaseName: profissionais_db
+    ipAllowList: []
+  - name: marketplace-agendamentos-db
+    region: oregon
+    plan: "0.1c-256mb"
+    diskSizeGB: 1
+    databaseName: agendamentos_db
+    ipAllowList: []
+  - name: marketplace-avaliacoes-db
+    region: oregon
+    plan: "0.1c-256mb"
+    diskSizeGB: 1
+    databaseName: avaliacoes_db
+    ipAllowList: []
