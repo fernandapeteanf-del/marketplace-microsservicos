@@ -1,0 +1,18 @@
+server:
+  address: 0.0.0.0
+  port: ${PORT:8080}
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:avaliacoes;DB_CLOSE_DELAY=-1
+  h2:
+    console:
+      enabled: false
+
+profissionais:
+  base-url: ${PROFISSIONAIS_BASE_URL:http://localhost:8081}
+  timeout-ms: 10000
+
+agendamentos:
+  base-url: ${AGENDAMENTOS_BASE_URL:http://localhost:8082}
+  timeout-ms: 10000
